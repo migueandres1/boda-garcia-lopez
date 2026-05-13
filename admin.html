@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin · S&amp;D · Boda 2026</title>
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --cream:      #f7f5ef;
+            --cream-dark: #ebe8de;
+            --gold:       #6b7d3a;
+            --gold-dark:  #4a5826;
+            --ink:        #2d3320;
+            --ink-soft:   #5e6852;
+            --sage:       #8aa370;
+            --mint:       #b8d4b8;
+            --red:        #9b4343;
+            --shadow:     0 20px 60px rgba(45, 51, 32, 0.1);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 300;
+            background-color: var(--cream);
+            color: var(--ink);
+            line-height: 1.6;
+            min-height: 100vh;
+            background-image:
+                radial-gradient(ellipse at top left,  rgba(184, 212, 184, 0.18), transparent 55%),
+                radial-gradient(ellipse at bottom right, rgba(138, 163, 112, 0.14), transparent 55%);
+        }
+
+        /* ===========================
+           Login
+           =========================== */
+        #loginScreen {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, var(--cream) 0%, var(--cream-dark) 100%);
+            z-index: 100;
+        }
+
+        .login-box {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(107, 125, 58, 0.2);
+            border-radius: 4px;
+            padding: 3rem 2.5rem;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .login-monogram { margin-bottom: 1.8rem; opacity: 0.9; }
+
+        .login-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-weight: 300;
+            font-size: 1.6rem;
+            color: var(--ink);
+            margin-bottom: 0.4rem;
+        }
+
+        .login-subtitle {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            color: var(--gold);
+            margin-bottom: 2rem;
+        }
+
+        .login-field {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(107, 125, 58, 0.25);
+            border-radius: 2px;
+            padding: 0.85rem 1rem;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.1rem;
+            font-style: italic;
+            color: var(--ink);
+            text-align: center;
+            letter-spacing: 0.2em;
+            outline: none;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 1rem;
+        }
+
+        .login-field:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(107, 125, 58, 0.08);
+        }
+
+        .login-btn {
+            background: transparent;
+            border: 1px solid var(--gold);
+            color: var(--gold-dark);
+            padding: 0.85rem 2.2rem;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            font-weight: 300;
+            cursor: pointer;
+            transition: all 0.35s ease;
+            width: 100%;
+            border-radius: 0;
+        }
+
+        .login-btn:hover { background: var(--gold); color: var(--cream); }
+
+        .login-error {
+            margin-top: 0.9rem;
+            font-size: 0.78rem;
+            color: var(--red);
+            min-height: 1.2em;
+        }
+
+        /* ===========================
+           Dashboard
+           =========================== */
+        #dashboard { display: none; }
+
+        .admin-header {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(107, 125, 58, 0.15);
+            padding: 0 2rem;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .header-brand-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 1.1rem;
+            color: var(--ink);
+        }
+
+        .header-brand-text span {
+            font-size: 0.65rem;
+            font-style: normal;
+            font-family: 'Montserrat', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            color: var(--ink-soft);
+            display: block;
+            margin-top: -2px;
+        }
+
+        .header-actions { display: flex; align-items: center; gap: 0.6rem; }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid rgba(107, 125, 58, 0.35);
+            color: var(--ink-soft);
+            padding: 0.42rem 1rem;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.66rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            font-weight: 300;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 0;
+        }
+
+        .btn-outline:hover { border-color: var(--gold); color: var(--gold-dark); }
+
+        .admin-main {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 2.5rem 2rem 5rem;
+        }
+
+        .admin-page-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-weight: 300;
+            font-size: clamp(1.6rem, 3vw, 2.2rem);
+            color: var(--ink);
+            margin-bottom: 0.3rem;
+        }
+
+        .admin-page-sub {
+            font-size: 0.67rem;
+            text-transform: uppercase;
+            letter-spacing: 0.35em;
+            color: var(--gold);
+            margin-bottom: 2.5rem;
+        }
+
+        /* ===========================
+           Panel: Agregar invitación
+           =========================== */
+        .add-panel {
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(107, 125, 58, 0.18);
+            border-radius: 2px;
+            padding: 1.8rem 2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .add-panel-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-weight: 300;
+            font-size: 1.3rem;
+            color: var(--ink);
+            margin-bottom: 1.2rem;
+        }
+
+        .add-form-row {
+            display: flex;
+            gap: 0.8rem;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            margin-bottom: 1.2rem;
+        }
+
+        .add-field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .add-field-main { flex: 1; min-width: 200px; }
+        .add-field-cupos { width: 110px; }
+
+        .add-label {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.28em;
+            color: var(--gold);
+            font-weight: 300;
+        }
+
+        .add-label-hint {
+            color: var(--ink-soft);
+            text-transform: none;
+            letter-spacing: 0.05em;
+            font-size: 0.9em;
+        }
+
+        .add-input {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(107, 125, 58, 0.25);
+            border-radius: 2px;
+            padding: 0.75rem 1rem;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1rem;
+            font-style: italic;
+            color: var(--ink);
+            outline: none;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            width: 100%;
+        }
+
+        .add-input::placeholder { color: var(--ink-soft); opacity: 0.55; }
+
+        .add-input:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(107, 125, 58, 0.07);
+        }
+
+        input[type="number"].add-input { -moz-appearance: textfield; }
+        input[type="number"].add-input::-webkit-inner-spin-button,
+        input[type="number"].add-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+        .btn-primary {
+            background: var(--gold);
+            border: 1px solid var(--gold);
+            color: var(--cream);
+            padding: 0.75rem 1.5rem;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.22em;
+            font-weight: 300;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .btn-primary:hover:not(:disabled) { background: var(--gold-dark); border-color: var(--gold-dark); }
+        .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+        /* Integrantes */
+        .members-section { margin-bottom: 1rem; }
+
+        .member-row {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .member-row .add-input { flex: 1; }
+
+        .btn-remove-member {
+            background: transparent;
+            border: 1px solid rgba(155, 67, 67, 0.25);
+            color: var(--red);
+            width: 32px;
+            height: 32px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-radius: 0;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        .btn-remove-member:hover { background: rgba(155, 67, 67, 0.07); }
+
+        .btn-add-member {
+            background: transparent;
+            border: 1px dashed rgba(107, 125, 58, 0.35);
+            color: var(--ink-soft);
+            padding: 0.45rem 1rem;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.62rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            font-weight: 300;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            border-radius: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-top: 0.3rem;
+        }
+
+        .btn-add-member:hover { border-color: var(--gold); color: var(--gold-dark); }
+
+        .add-error {
+            font-size: 0.76rem;
+            color: var(--red);
+            margin-top: 0.6rem;
+            display: none;
+        }
+
+        .add-result {
+            margin-top: 1.2rem;
+            padding: 1rem 1.3rem;
+            background: rgba(107, 125, 58, 0.07);
+            border: 1px solid rgba(107, 125, 58, 0.2);
+            border-radius: 2px;
+            display: none;
+            align-items: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .add-result-label {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            color: var(--ink-soft);
+        }
+
+        .add-result-code {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.4rem;
+            color: var(--gold-dark);
+            letter-spacing: 0.1em;
+        }
+
+        .btn-copy-code {
+            background: transparent;
+            border: 1px solid var(--gold);
+            color: var(--gold-dark);
+            padding: 0.35rem 0.9rem;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            border-radius: 0;
+        }
+
+        .btn-copy-code:hover { background: var(--gold); color: var(--cream); }
+
+        .add-result-hint {
+            font-size: 0.76rem;
+            color: var(--ink-soft);
+            font-style: italic;
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        /* ===========================
+           Summary (6 tarjetas)
+           =========================== */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .summary-card {
+            background: rgba(255, 255, 255, 0.55);
+            border: 1px solid rgba(107, 125, 58, 0.18);
+            border-radius: 2px;
+            padding: 1.4rem 1.2rem;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(107, 125, 58, 0.1);
+        }
+
+        .summary-num {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            font-size: 2.4rem;
+            color: var(--gold);
+            line-height: 1;
+            margin-bottom: 0.4rem;
+        }
+
+        .summary-label {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.28em;
+            color: var(--ink-soft);
+        }
+
+        /* ===========================
+           Tabla
+           =========================== */
+        .table-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .table-section-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 1.3rem;
+            color: var(--ink);
+            font-weight: 300;
+        }
+
+        .table-actions { display: flex; gap: 0.6rem; }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border: 1px solid rgba(107, 125, 58, 0.15);
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.45);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            min-width: 1100px;
+        }
+
+        thead tr {
+            background: rgba(107, 125, 58, 0.08);
+            border-bottom: 1px solid rgba(107, 125, 58, 0.18);
+        }
+
+        th {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.58rem;
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            color: var(--gold-dark);
+            padding: 0.85rem 0.9rem;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th.col-center { text-align: center; }
+
+        td {
+            padding: 0.7rem 0.9rem;
+            color: var(--ink);
+            border-bottom: 1px solid rgba(107, 125, 58, 0.06);
+            vertical-align: top;
+            line-height: 1.5;
+        }
+
+        .row-odd  { background: rgba(255, 255, 255, 0.3); }
+        .row-even { background: transparent; }
+
+        .cell-cabeza  { font-weight: 400; white-space: nowrap; }
+        .cell-center  { text-align: center; }
+        .cell-miembros { max-width: 160px; font-size: 0.8rem; color: var(--ink-soft); word-break: break-word; }
+
+        .cell-code {
+            white-space: nowrap;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1rem;
+            letter-spacing: 0.05em;
+        }
+
+        .cell-empty  { color: var(--ink-soft); opacity: 0.35; }
+        .cell-date   { white-space: nowrap; font-size: 0.78rem; color: var(--ink-soft); }
+        .cell-mensaje { max-width: 180px; }
+
+        .table-state-cell {
+            text-align: center;
+            padding: 2.5rem;
+            color: var(--ink-soft);
+            font-style: italic;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.1rem;
+        }
+
+        .table-error { color: var(--red); }
+
+        /* Status badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.72rem;
+            padding: 0.22rem 0.6rem;
+            border-radius: 20px;
+            white-space: nowrap;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 300;
+        }
+
+        .badge-confirmed { background: rgba(107, 125, 58, 0.1);  color: var(--gold-dark); }
+        .badge-pending   { background: rgba(184, 147, 90, 0.12); color: #7a6030; }
+        .badge-declined  { background: rgba(155, 67, 67, 0.08);  color: var(--red); }
+
+        /* Action buttons */
+        .btn-table {
+            font-size: 0.62rem;
+            padding: 0.26rem 0.6rem;
+            border-radius: 0;
+            cursor: pointer;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            transition: all 0.22s ease;
+            white-space: nowrap;
+        }
+
+        .btn-table-copy {
+            background: transparent;
+            border: 1px solid rgba(107, 125, 58, 0.3);
+            color: var(--gold-dark);
+        }
+        .btn-table-copy:hover { background: rgba(107, 125, 58, 0.08); }
+
+        .btn-table-wa {
+            background: transparent;
+            border: 1px solid rgba(37, 211, 102, 0.4);
+            color: #1a8c47;
+            margin-right: 0.25rem;
+        }
+        .btn-table-wa:hover { background: rgba(37, 211, 102, 0.08); }
+
+        .btn-table-edit {
+            background: transparent;
+            border: 1px solid rgba(107, 125, 58, 0.3);
+            color: var(--gold-dark);
+            margin-right: 0.25rem;
+        }
+        .btn-table-edit:hover { background: rgba(107, 125, 58, 0.08); }
+
+        .btn-table-delete {
+            background: transparent;
+            border: 1px solid rgba(155, 67, 67, 0.25);
+            color: var(--red);
+        }
+        .btn-table-delete:hover { background: rgba(155, 67, 67, 0.07); }
+
+        /* ===========================
+           Modales
+           =========================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(45, 51, 32, 0.4);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 1rem;
+        }
+
+        .modal-box {
+            background: var(--cream);
+            border: 1px solid rgba(107, 125, 58, 0.2);
+            border-radius: 4px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 540px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(45, 51, 32, 0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-weight: 300;
+            font-size: 1.4rem;
+            color: var(--ink);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--ink-soft);
+            line-height: 1;
+            padding: 0.2rem 0.4rem;
+            transition: color 0.2s ease;
+        }
+
+        .modal-close:hover { color: var(--ink); }
+
+        .modal-textarea {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(107, 125, 58, 0.2);
+            border-radius: 2px;
+            padding: 0.85rem 1rem;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.82rem;
+            color: var(--ink);
+            line-height: 1.7;
+            resize: vertical;
+            outline: none;
+            margin-bottom: 1.2rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .edit-form { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.2rem; }
+
+        .btn-whatsapp {
+            background: #25d366 !important;
+            border-color: #25d366 !important;
+            color: white !important;
+        }
+        .btn-whatsapp:hover { background: #1da851 !important; border-color: #1da851 !important; }
+
+        /* ===========================
+           Responsive
+           =========================== */
+        @media (max-width: 900px) {
+            .summary-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 600px) {
+            .admin-header    { padding: 0 1rem; }
+            .admin-main      { padding: 1.5rem 1rem 3rem; }
+            .add-form-row    { flex-direction: column; }
+            .add-field-cupos { width: 100%; }
+            .summary-grid    { grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
+            .modal-box       { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Pantalla de login -->
+    <div id="loginScreen">
+        <div class="login-box">
+            <div class="login-monogram">
+                <svg viewBox="0 0 100 100" width="64">
+                    <circle cx="50" cy="50" r="40" stroke="#6b7d3a" stroke-width="0.7" fill="none"/>
+                    <text x="50" y="59" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="28" font-style="italic" fill="#6b7d3a">S&amp;D</text>
+                </svg>
+            </div>
+            <h1 class="login-title">Panel de administración</h1>
+            <p class="login-subtitle">Boda García · López · 2026</p>
+            <input
+                type="password"
+                id="adminPassword"
+                class="login-field"
+                placeholder="Contraseña"
+                autocomplete="current-password">
+            <button id="loginBtn" class="login-btn">Ingresar</button>
+            <p id="loginError" class="login-error"></p>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard">
+
+        <header class="admin-header">
+            <div class="header-brand">
+                <svg viewBox="0 0 100 100" width="36">
+                    <circle cx="50" cy="50" r="40" stroke="#6b7d3a" stroke-width="0.7" fill="none"/>
+                    <text x="50" y="59" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="28" font-style="italic" fill="#6b7d3a">S&amp;D</text>
+                </svg>
+                <div class="header-brand-text">
+                    Santiago &amp; Daniela
+                    <span>Administración</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="reloadBtn" class="btn-outline">Recargar</button>
+                <button id="logoutBtn" class="btn-outline">Cerrar sesión</button>
+            </div>
+        </header>
+
+        <main class="admin-main">
+            <h1 class="admin-page-title">Invitaciones</h1>
+            <p class="admin-page-sub">RSVP · Boda 04.07.2026</p>
+
+            <!-- Agregar invitación -->
+            <div class="add-panel">
+                <h2 class="add-panel-title">Nueva invitación</h2>
+
+                <div class="add-form-row">
+                    <div class="add-field-group add-field-main">
+                        <label class="add-label" for="addCabeza">Cabeza de familia</label>
+                        <input type="text" id="addCabeza" class="add-input" placeholder="Nombre completo" autocomplete="off">
+                    </div>
+                    <div class="add-field-group add-field-cupos">
+                        <label class="add-label" for="addCupos">Cupos <span class="add-label-hint">· auto</span></label>
+                        <input type="number" id="addCupos" class="add-input" value="1" min="1" max="20">
+                    </div>
+                    <button id="addGuestBtn" class="btn-primary" style="align-self:flex-end">
+                        <svg viewBox="0 0 24 24" width="13" height="13"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+                        Agregar
+                    </button>
+                </div>
+
+                <div class="members-section">
+                    <label class="add-label">Integrantes adicionales <span class="add-label-hint">· opcional</span></label>
+                    <div id="membersList" style="margin-top:0.6rem"></div>
+                    <button type="button" id="addMemberBtn" class="btn-add-member">
+                        <svg viewBox="0 0 24 24" width="11" height="11"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+                        Agregar integrante
+                    </button>
+                </div>
+
+                <p class="add-error" id="addError"></p>
+                <div class="add-result" id="addResult">
+                    <span class="add-result-label">Código:</span>
+                    <strong class="add-result-code" id="addResultCode"></strong>
+                    <button class="btn-copy-code" id="addCopyBtn">Copiar</button>
+                    <span class="add-result-hint">Comparte el enlace personalizado por WhatsApp</span>
+                </div>
+            </div>
+
+            <!-- Resumen -->
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <div class="summary-num" id="totalInvitaciones">—</div>
+                    <div class="summary-label">Total familias</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-num" id="totalConfirmadas">—</div>
+                    <div class="summary-label">Confirmadas</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-num" id="cuposConfirmados">—</div>
+                    <div class="summary-label">Cupos confirmados</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-num" id="totalPendientes">—</div>
+                    <div class="summary-label">Pendientes</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-num" id="totalNoAsisten">—</div>
+                    <div class="summary-label">No asisten</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-num" id="cuposPendientes">—</div>
+                    <div class="summary-label">Cupos pendientes</div>
+                </div>
+            </div>
+
+            <!-- Tabla -->
+            <div class="table-header">
+                <h2 class="table-section-title">Todas las invitaciones</h2>
+                <div class="table-actions">
+                    <button id="exportBtn" class="btn-primary">
+                        <svg viewBox="0 0 24 24" width="13" height="13"><path d="M12 3v13M5 15l7 7 7-7M3 19h18" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        Exportar CSV
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Familia</th>
+                            <th>Integrantes</th>
+                            <th class="col-center">Cupos</th>
+                            <th>Código</th>
+                            <th>Estado</th>
+                            <th>Restricciones</th>
+                            <th>Canción</th>
+                            <th>Mensaje</th>
+                            <th>Confirmación</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rsvpTableBody">
+                        <tr><td colspan="10" class="table-state-cell">Cargando…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- Modal WhatsApp -->
+    <div id="waModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="modal-title">Mensaje WhatsApp</h3>
+                <button class="modal-close" id="waModalClose">&times;</button>
+            </div>
+            <textarea id="waText" class="modal-textarea" rows="9" readonly></textarea>
+            <div class="modal-actions">
+                <button id="waCopyBtn" class="btn-primary">Copiar mensaje</button>
+                <a id="waOpenBtn" href="#" target="_blank" rel="noopener" class="btn-primary btn-whatsapp">Abrir WhatsApp</a>
+                <button id="waCloseBtn" class="btn-outline">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Editar -->
+    <div id="editModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="modal-title">Editar invitación</h3>
+                <button class="modal-close" id="editModalClose">&times;</button>
+            </div>
+            <div class="edit-form">
+                <div class="add-field-group">
+                    <label class="add-label" for="editCabeza">Cabeza de familia</label>
+                    <input type="text" id="editCabeza" class="add-input" autocomplete="off">
+                </div>
+                <div class="members-section">
+                    <label class="add-label">Integrantes adicionales</label>
+                    <div id="editMembersList" style="margin-top:0.6rem"></div>
+                    <button type="button" id="editAddMemberBtn" class="btn-add-member">
+                        <svg viewBox="0 0 24 24" width="11" height="11"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+                        Agregar integrante
+                    </button>
+                </div>
+                <div class="add-field-group">
+                    <label class="add-label" for="editCupos">Cupos</label>
+                    <input type="number" id="editCupos" class="add-input" min="1" max="20" style="width:110px">
+                </div>
+            </div>
+            <p class="add-error" id="editError"></p>
+            <div class="modal-actions">
+                <button id="editSaveBtn" class="btn-primary">Guardar cambios</button>
+                <button id="editCancelBtn" class="btn-outline">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>
