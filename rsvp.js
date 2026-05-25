@@ -78,18 +78,18 @@
     const todos     = [inv.cabeza].concat(miembros).filter(Boolean);
     const lugarText = inv.cupos === 1 ? '1 lugar' : inv.cupos + ' lugares';
 
-    const listaHtml = todos.length > 1
-      ? '<ul class="rsvp-miembros-list">' +
+    const cuposHtml = todos.length > 1
+      ? '<p class="rsvp-greeting-cupos">Hemos reservado <strong>' + escHtml(lugarText) + '</strong> para:</p>' +
+        '<ul class="rsvp-miembros-list">' +
           todos.map(function (n) { return '<li>' + escHtml(n) + '</li>'; }).join('') +
         '</ul>'
-      : '';
+      : '<p class="rsvp-greeting-cupos">Hemos reservado <strong>un lugar</strong> para ti.</p>';
 
     resultEl.innerHTML =
       '<div class="rsvp-greeting">' +
         '<p class="rsvp-greeting-sub">¡Te estábamos esperando!</p>' +
         '<p class="rsvp-greeting-name">Hola, <em>' + escHtml(primerNombre(inv.cabeza)) + '</em></p>' +
-        '<p class="rsvp-greeting-cupos">Hemos reservado <strong>' + escHtml(lugarText) + '</strong> para:</p>' +
-        listaHtml +
+        cuposHtml +
       '</div>' +
       '<form id="rsvpConfirmForm" class="rsvp-form">' +
         '<div class="form-group">' +
